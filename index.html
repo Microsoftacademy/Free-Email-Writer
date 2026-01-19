@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro AI Email Writer (Gmail Edition)</title>
+    <!-- Marked.js for formatting -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* --- UI & FONTS (Same Sober Theme) --- */
+        :root {
+            --primary: #2563eb; 
+            --hover: #1d4ed8;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text-main: #212529;
+            --text-light: #6c757d;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 40px 20px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card);
+            padding: 50px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            border: 1px solid #eaeaea;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a1a1a;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 14px;
+            margin-bottom: 40px;
+        }
+
+        /* --- INPUT GRID --- */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #495057;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #fff;
+            color: #333;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        /* --- BUTTONS --- */
+        button {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-generate {
+            background-color: var(--primary);
+            color: white;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+        }
+        .btn-generate:hover {
+            background-color: var(--hover);
+            transform: translateY(-2px);
+        }
+        .btn-generate:disabled {
+            background-color: #a5b4fc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- OUTPUT AREA --- */
+        #output-area {
+            margin-top: 40px;
+            display: none;
+            border-top: 2px solid #f1f5f9;
+            padding-top: 30px;
+        }
+
+        /* Email Specific Styling */
+        .email-box {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            padding: 30px;
+            border-radius: 8px;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            line-height: 1.6; /* 1.5 - 1.6 Spacing */
+            color: #2d3748;
+            font-size: 16px;
+        }
+
+        .email-subject {
+            font-weight: bold;
+            color: #1a202c;
+            border-bottom: 1px solid #edf2f7;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .email-body {
+            text-align: left;
+            white-space: pre-wrap;
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-copy { background-color: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+        .btn-copy:hover { background-color: #e2e8f0; }
+
+        .btn-mail { background-color: #ea4335; color: white; } /* Gmail Red */
+        .btn-mail:hover { background-color: #c5221f; transform: translateY(-2px); }
+
+        /* Loader */
+        .loader {
+            text-align: center;
+            display: none;
+            margin-top: 20px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📧 Free Email Writer</h1>
+    <p class="subtitle">Professional Emails in Seconds • Free Unlimited Use • 0300-568-2345</p>
+
+    <div class="controls-grid">
+        <!-- Input Fields -->
+        <div class="full-width">
+            <label>Recipient (Kisko email bhejni hai?)</label>
+            <input type="text" id="recipient" placeholder="e.g. boss@company.com">
+        </div>
+
+        <div class="full-width">
+            <label>Purpose (Kis baray mein?)</label>
+            <input type="text" id="topic" placeholder="e.g. Requesting a sick leave for 2 days">
+        </div>
+
+        <div>
+            <label>Tone (Andaz)</label>
+            <select id="tone">
+                <option value="Professional & Formal" selected>Professional (Formal)</option>
+                <option value="Friendly & Casual">Friendly (Casual)</option>
+                <option value="Persuasive">Persuasive (Convincing)</option>
+                <option value="Apologetic">Apologetic (Maafi mangna)</option>
+                <option value="Urgent">Urgent (Jaldi)</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Length</label>
+            <select id="length">
+                <option value="Short & Concise" selected>Short (To the point)</option>
+                <option value="Medium">Medium (Standard)</option>
+                <option value="Detailed">Long (Detailed)</option>
+            </select>
+        </div>
+    </div>
+
+    <button onclick="generateEmail()" id="genBtn" class="btn-generate">Write Email ✨</button>
+
+    <div class="loader" id="loader">Writing your email... please wait.</div>
+
+    <!-- Output -->
+    <div id="output-area">
+        <div class="email-box">
+            <div class="email-subject" id="subjectOutput">Subject: [Waiting...]</div>
+            <div class="email-body" id="bodyOutput"></div>
+        </div>
+
+        <div class="actions">
+            <button class="btn-copy" onclick="copyEmail()">📋 Copy Email</button>
+            <button class="btn-mail" onclick="openGmail()">🚀 Open in Gmail</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const MODEL = 'mistral'; // Fast model for emails
+
+    async function generateEmail() {
+        const recipient = document.getElementById('recipient').value;
+        const topic = document.getElementById('topic').value;
+        const tone = document.getElementById('tone').value;
+        const length = document.getElementById('length').value;
+
+        const btn = document.getElementById('genBtn');
+        const loader = document.getElementById('loader');
+        const outputArea = document.getElementById('output-area');
+        const subjectOut = document.getElementById('subjectOutput');
+        const bodyOut = document.getElementById('bodyOutput');
+
+        if (!topic) { alert("Please enter the purpose/topic."); return; }
+
+        // UI Updates
+        btn.disabled = true;
+        outputArea.style.display = 'none';
+        loader.style.display = 'block';
+
+        // Prompt Logic
+        const prompt = `Write a professional email.
+        To: ${recipient}
+        Topic: ${topic}
+        Tone: ${tone}
+        Length: ${length}
+        
+        Strict Format Required:
+        First line must be "Subject: [Your Subject Here]"
+        Then leave a blank line.
+        Then write the email body.
+        Do not write any other text or explanations.`;
+
+        try {
+            const seed = Math.floor(Math.random() * 99999);
+            const url = `https://text.pollinations.ai/${encodeURIComponent(prompt)}?model=${MODEL}&seed=${seed}`;
+            
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("Network Error");
+            
+            const text = await response.text();
+
+            // Parsing Subject and Body
+            let subject = "No Subject";
+            let body = text;
+
+            // Check if AI generated a subject line
+            const subjectMatch = text.match(/Subject:(.*)/i);
+            if (subjectMatch) {
+                subject = subjectMatch[1].trim();
+                // Remove subject line from body to avoid duplication
+                body = text.replace(/Subject:.*\n?/i, "").trim();
+            }
+
+            // Display
+            subjectOut.innerText = "Subject: " + subject;
+            bodyOut.innerHTML = marked.parse(body); // Convert formatting to HTML
+            
+            outputArea.style.display = 'block';
+
+        } catch (error) {
+            alert("Error: " + error.message);
+        } finally {
+            loader.style.display = 'none';
+            btn.disabled = false;
+        }
+    }
+
+    // Function to Copy
+    function copyEmail() {
+        const subject = document.getElementById('subjectOutput').innerText.replace("Subject: ", "");
+        const body = document.getElementById('bodyOutput').innerText;
+        const fullText = `Subject: ${subject}\n\n${body}`;
+        
+        navigator.clipboard.writeText(fullText).then(() => {
+            alert("Email copied to clipboard!");
+        });
+    }
+
+    // --- NEW FUNCTION: OPEN DIRECTLY IN GMAIL ---
+    function openGmail() {
+        const recipient = document.getElementById('recipient').value;
+        const subject = document.getElementById('subjectOutput').innerText.replace("Subject: ", "");
+        const bodyText = document.getElementById('bodyOutput').innerText; // Using innerText for URL compatibility
+        
+        // This is the Magic Link that opens Gmail Compose
+        const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipient)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+        
+        window.open(gmailUrl, '_blank');
+    }
+</script>
+
+</body>
+</html>
